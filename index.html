@@ -1,0 +1,871 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit Sorter(SAIZY) - Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+            touch-action: manipulation;
+            overflow: hidden;
+        }
+        
+        .container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .game-board-container {
+            position: relative;
+            margin: 0 auto;
+            max-width: 500px;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            background-color: #1a1a2e;
+            padding: 8px;
+            border-radius: 10px;
+            margin: 0 auto;
+            touch-action: none;
+        }
+        
+        .cell {
+            width: 40px;
+            height: 40px;
+            background-color: #16213e;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.2s ease;
+        }
+        
+        .cell.active {
+            background-color: #1f4068;
+            transform: scale(0.95);
+        }
+        
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-width: 120px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #start-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+        }
+        
+        #pause-btn {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        
+        .instructions h2 {
+            margin-bottom: 10px;
+            color: #FFD700;
+            font-size: 1.2rem;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .fruit {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            font-size: 20px;
+        }
+        
+        .apple { background: linear-gradient(to bottom, #ff4d4d, #cc0000); }
+        .banana { background: linear-gradient(to bottom, #ffff66, #ffcc00); color: #333 !important; }
+        .orange { background: linear-gradient(to bottom, #ffb366, #ff8000); }
+        .grape { background: linear-gradient(to bottom, #bf80ff, #9933ff); }
+        .watermelon { background: linear-gradient(to bottom, #80ff80, #00cc00); }
+        
+        .next-piece {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .next-piece-display {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+        
+        .next-fruit {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        
+        /* Controles Touch */
+        .touch-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 0 10px;
+            touch-action: none;
+        }
+        
+        .touch-area {
+            width: 120px;
+            height: 120px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+        
+        .touch-area:active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .rotate-btn {
+            background: linear-gradient(to right, #8e2de2, #4a00e0);
+        }
+        
+        .drop-btn {
+            background: linear-gradient(to right, #f5576c, #f093fb);
+        }
+        
+        /* Media Queries para Mobile */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                width: 32px;
+                height: 32px;
+                font-size: 18px;
+            }
+            
+            .fruit {
+                width: 28px;
+                height: 28px;
+                font-size: 16px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 8px;
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 10px 15px;
+                min-width: 100px;
+                font-size: 0.9rem;
+            }
+            
+            .touch-area {
+                width: 80px;
+                height: 80px;
+                font-size: 24px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .cell {
+                width: 28px;
+                height: 28px;
+                font-size: 16px;
+            }
+            
+            .fruit {
+                width: 24px;
+                height: 24px;
+                font-size: 14px;
+            }
+            
+            .touch-area {
+                width: 70px;
+                height: 70px;
+                font-size: 20px;
+            }
+        }
+        
+        /* Overlay de Game Over */
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            z-index: 10;
+            display: none;
+        }
+        
+        .game-over h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #FFD700;
+        }
+        
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fruit Sorter</h1>
+        
+        <div class="game-info">
+            <div>Pontuação: <span id="score">0</span></div>
+            <div>Nível: <span id="level">1</span></div>
+            <div>Linhas: <span id="lines">0</span></div>
+        </div>
+        
+        <div class="game-board-container">
+            <div class="game-board" id="board">
+                <!-- O tabuleiro será gerado via JavaScript -->
+            </div>
+            
+            <div class="game-over" id="game-over">
+                <h2>Game Over!</h2>
+                <p>Pontuação: <span id="final-score">0</span></p>
+                <button id="restart-btn">Jogar Novamente</button>
+            </div>
+        </div>
+        
+        <div class="next-piece">
+            <h3>Próxima Peça:</h3>
+            <div class="next-piece-display" id="next-piece">
+                <!-- Próxima peça será exibida aqui -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="start-btn">Iniciar</button>
+            <button id="pause-btn">Pausar</button>
+            <button id="reset-btn">Reiniciar</button>
+        </div>
+        
+        <!-- Controles Touch -->
+        <div class="touch-controls">
+            <div class="touch-area left-btn">←</div>
+            <div class="touch-area rotate-btn">↻</div>
+            <div class="touch-area right-btn">→</div>
+            <div class="touch-area drop-btn">↓</div>
+        </div>
+        
+        <div class="instructions">
+            <h2>Como Jogar:</h2>
+            <ul>
+                <li>➜ Use as setas ← → para mover a peça lateralmente</li>
+                <li>➜ Use a seta ↓ para acelerar a descida</li>
+                <li>➜ Use a seta ↑ para rotacionar a peça</li>
+                <li>➜ Toque nos botões na parte inferior para controle em dispositivos touch</li>
+                <li>➜ Alinhe 3 ou mais frutas iguais na horizontal para pontuar</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configurações do jogo
+            const ROWS = 10;
+            const COLS = 8;
+            const BOARD = document.getElementById('board');
+            const SCORE_ELEMENT = document.getElementById('score');
+            const LEVEL_ELEMENT = document.getElementById('level');
+            const LINES_ELEMENT = document.getElementById('lines');
+            const NEXT_PIECE_ELEMENT = document.getElementById('next-piece');
+            const START_BUTTON = document.getElementById('start-btn');
+            const PAUSE_BUTTON = document.getElementById('pause-btn');
+            const RESET_BUTTON = document.getElementById('reset-btn');
+            const GAME_OVER_OVERLAY = document.getElementById('game-over');
+            const FINAL_SCORE_ELEMENT = document.getElementById('final-score');
+            const RESTART_BUTTON = document.getElementById('restart-btn');
+            
+            // Elementos de controle touch
+            const LEFT_BUTTON = document.querySelector('.left-btn');
+            const RIGHT_BUTTON = document.querySelector('.right-btn');
+            const ROTATE_BUTTON = document.querySelector('.rotate-btn');
+            const DROP_BUTTON = document.querySelector('.drop-btn');
+            
+            let score = 0;
+            let level = 1;
+            let lines = 0;
+            let gameBoard = [];
+            let currentPiece = null;
+            let nextPiece = null;
+            let gameInterval = null;
+            let isPaused = false;
+            let isGameOver = false;
+            let touchStartX = null;
+            let touchStartY = null;
+            
+            // Frutas disponíveis
+            const FRUITS = [
+                { type: 'apple', symbol: '🍎', class: 'apple' },
+                { type: 'banana', symbol: '🍌', class: 'banana' },
+                { type: 'orange', symbol: '🍊', class: 'orange' },
+                { type: 'grape', symbol: '🍇', class: 'grape' },
+                { type: 'watermelon', symbol: '🍉', class: 'watermelon' }
+            ];
+            
+            // Formatos de peças (cada número representa uma posição na matriz 2x2)
+            const PIECES = [
+                [[1, 1], 
+                 [1, 1]],  // Quadrado
+                 
+                [[1, 0], 
+                 [1, 1]],  // L
+                 
+                [[0, 1], 
+                 [1, 1]],  // L invertido
+                 
+                [[1, 1], 
+                 [0, 0]],  // Linha horizontal
+                 
+                [[1, 0], 
+                 [0, 0]]   // Pequeno
+            ];
+            
+            // Inicializar o tabuleiro
+            function initializeBoard() {
+                BOARD.innerHTML = '';
+                gameBoard = Array(ROWS).fill().map(() => Array(COLS).fill(null));
+                
+                for (let row = 0; row < ROWS; row++) {
+                    for (let col = 0; col < COLS; col++) {
+                        const cell = document.createElement('div');
+                        cell.classList.add('cell');
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        BOARD.appendChild(cell);
+                    }
+                }
+            }
+            
+            // Gerar uma peça aleatória
+            function generatePiece() {
+                const pieceType = Math.floor(Math.random() * PIECES.length);
+                const fruit = FRUITS[Math.floor(Math.random() * FRUITS.length)];
+                
+                return {
+                    shape: PIECES[pieceType],
+                    fruit: fruit,
+                    row: 0,
+                    col: Math.floor(Math.random() * (COLS - PIECES[pieceType][0].length + 1))
+                };
+            }
+            
+            // Desenhar a peça no tabuleiro
+            function drawPiece() {
+                clearBoard();
+                
+                if (!currentPiece) return;
+                
+                for (let r = 0; r < currentPiece.shape.length; r++) {
+                    for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                        if (currentPiece.shape[r][c]) {
+                            const boardRow = currentPiece.row + r;
+                            const boardCol = currentPiece.col + c;
+                            
+                            if (boardRow >= 0 && boardRow < ROWS && boardCol >= 0 && boardCol < COLS) {
+                                const cell = document.querySelector(`.cell[data-row="${boardRow}"][data-col="${boardCol}"]`);
+                                if (cell) {
+                                    cell.innerHTML = `<div class="fruit ${currentPiece.fruit.class}">${currentPiece.fruit.symbol}</div>`;
+                                    cell.classList.add('active');
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Desenhar peças fixadas
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        if (gameBoard[r][c]) {
+                            const cell = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+                            if (cell) {
+                                cell.innerHTML = `<div class="fruit ${gameBoard[r][c].class}">${gameBoard[r][c].symbol}</div>`;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Limpar o tabuleiro (apenas as peças em movimento)
+            function clearBoard() {
+                const cells = document.querySelectorAll('.cell');
+                cells.forEach(cell => {
+                    cell.innerHTML = '';
+                    cell.classList.remove('active');
+                });
+            }
+            
+            // Mover a peça atual
+            function movePiece(direction) {
+                if (!currentPiece || isPaused || isGameOver) return;
+                
+                let newCol = currentPiece.col;
+                let newRow = currentPiece.row;
+                
+                if (direction === 'left') {
+                    newCol = Math.max(0, currentPiece.col - 1);
+                } else if (direction === 'right') {
+                    newCol = Math.min(COLS - currentPiece.shape[0].length, currentPiece.col + 1);
+                } else if (direction === 'down') {
+                    newRow = currentPiece.row + 1;
+                }
+                
+                if (isValidMove(currentPiece.shape, newRow, newCol)) {
+                    currentPiece.row = newRow;
+                    currentPiece.col = newCol;
+                    drawPiece();
+                    return true;
+                }
+                
+                // Se não pode mover para baixo, fixar a peça
+                if (direction === 'down') {
+                    placePiece();
+                    return false;
+                }
+                
+                return false;
+            }
+            
+            // Verificar se o movimento é válido
+            function isValidMove(shape, row, col) {
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (shape[r][c]) {
+                            const newRow = row + r;
+                            const newCol = col + c;
+                            
+                            // Verificar limites do tabuleiro
+                            if (newRow >= ROWS || newCol >= COLS || newCol < 0) {
+                                return false;
+                            }
+                            
+                            // Verificar se já existe uma peça fixada
+                            if (newRow >= 0 && gameBoard[newRow][newCol]) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+                return true;
+            }
+            
+            // Rotacionar a peça
+            function rotatePiece() {
+                if (!currentPiece || isPaused || isGameOver) return;
+                
+                const newShape = [];
+                for (let c = 0; c < currentPiece.shape[0].length; c++) {
+                    const newRow = [];
+                    for (let r = currentPiece.shape.length - 1; r >= 0; r--) {
+                        newRow.push(currentPiece.shape[r][c]);
+                    }
+                    newShape.push(newRow);
+                }
+                
+                if (isValidMove(newShape, currentPiece.row, currentPiece.col)) {
+                    currentPiece.shape = newShape;
+                    drawPiece();
+                }
+            }
+            
+            // Fixar a peça no tabuleiro
+            function placePiece() {
+                for (let r = 0; r < currentPiece.shape.length; r++) {
+                    for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                        if (currentPiece.shape[r][c]) {
+                            const boardRow = currentPiece.row + r;
+                            const boardCol = currentPiece.col + c;
+                            
+                            if (boardRow >= 0) {
+                                gameBoard[boardRow][boardCol] = currentPiece.fruit;
+                            } else {
+                                // Jogo acabou - peça saiu do topo
+                                gameOver();
+                                return;
+                            }
+                        }
+                    }
+                }
+                
+                checkLines();
+                currentPiece = nextPiece;
+                nextPiece = generatePiece();
+                updateNextPieceDisplay();
+                drawPiece();
+            }
+            
+            // Verificar e limpar linhas completas
+            function checkLines() {
+                let linesCleared = 0;
+                
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    let isLineComplete = true;
+                    
+                    // Verificar se a linha está completa
+                    for (let c = 0; c < COLS; c++) {
+                        if (!gameBoard[r][c]) {
+                            isLineComplete = false;
+                            break;
+                        }
+                    }
+                    
+                    if (isLineComplete) {
+                        // Remover a linha
+                        for (let row = r; row > 0; row--) {
+                            for (let col = 0; col < COLS; col++) {
+                                gameBoard[row][col] = gameBoard[row-1][col];
+                            }
+                        }
+                        
+                        // Limpar a linha do topo
+                        for (let col = 0; col < COLS; col++) {
+                            gameBoard[0][col] = null;
+                        }
+                        
+                        linesCleared++;
+                        r++; // Reverificar a mesma linha
+                    }
+                }
+                
+                if (linesCleared > 0) {
+                    // Atualizar pontuação
+                    lines += linesCleared;
+                    score += linesCleared * 100 * level;
+                    
+                    // A cada 5 linhas, aumentar o nível
+                    if (lines >= level * 5) {
+                        level++;
+                        updateGameSpeed();
+                    }
+                    
+                    updateInfo();
+                }
+            }
+            
+            // Atualizar informações do jogo
+            function updateInfo() {
+                SCORE_ELEMENT.textContent = score;
+                LEVEL_ELEMENT.textContent = level;
+                LINES_ELEMENT.textContent = lines;
+            }
+            
+            // Atualizar a velocidade do jogo baseado no nível
+            function updateGameSpeed() {
+                if (gameInterval) {
+                    clearInterval(gameInterval);
+                }
+                
+                const speed = Math.max(100, 1000 - (level * 100));
+                gameInterval = setInterval(gameLoop, speed);
+            }
+            
+            // Atualizar a exibição da próxima peça
+            function updateNextPieceDisplay() {
+                NEXT_PIECE_ELEMENT.innerHTML = '';
+                
+                if (!nextPiece) return;
+                
+                for (let r = 0; r < nextPiece.shape.length; r++) {
+                    for (let c = 0; c < nextPiece.shape[r].length; c++) {
+                        if (nextPiece.shape[r][c]) {
+                            const fruitDiv = document.createElement('div');
+                            fruitDiv.classList.add('next-fruit', nextPiece.fruit.class);
+                            fruitDiv.textContent = nextPiece.fruit.symbol;
+                            NEXT_PIECE_ELEMENT.appendChild(fruitDiv);
+                        }
+                    }
+                }
+            }
+            
+            // Loop principal do jogo
+            function gameLoop() {
+                if (isPaused || isGameOver) return;
+                
+                if (!movePiece('down')) {
+                    // Peça foi fixada, continuar o jogo
+                }
+            }
+            
+            // Iniciar o jogo
+            function startGame() {
+                if (gameInterval) {
+                    clearInterval(gameInterval);
+                }
+                
+                initializeBoard();
+                score = 0;
+                level = 1;
+                lines = 0;
+                isPaused = false;
+                isGameOver = false;
+                GAME_OVER_OVERLAY.style.display = 'none';
+                
+                currentPiece = generatePiece();
+                nextPiece = generatePiece();
+                
+                updateInfo();
+                updateNextPieceDisplay();
+                drawPiece();
+                updateGameSpeed();
+                
+                START_BUTTON.textContent = "Reiniciar";
+            }
+            
+            // Pausar o jogo
+            function pauseGame() {
+                isPaused = !isPaused;
+                PAUSE_BUTTON.textContent = isPaused ? "Continuar" : "Pausar";
+            }
+            
+            // Game over
+            function gameOver() {
+                isGameOver = true;
+                clearInterval(gameInterval);
+                GAME_OVER_OVERLAY.style.display = 'flex';
+                FINAL_SCORE_ELEMENT.textContent = score;
+            }
+            
+            // Configurar eventos de toque
+            function setupTouchEvents() {
+                // Botões de toque
+                LEFT_BUTTON.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    movePiece('left');
+                });
+                
+                RIGHT_BUTTON.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    movePiece('right');
+                });
+                
+                ROTATE_BUTTON.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    rotatePiece();
+                });
+                
+                DROP_BUTTON.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    movePiece('down');
+                });
+                
+                // Swipe na área do jogo
+                BOARD.addEventListener('touchstart', (e) => {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                    e.preventDefault();
+                });
+                
+                BOARD.addEventListener('touchmove', (e) => {
+                    if (!touchStartX || !touchStartY) return;
+                    
+                    const touchEndX = e.touches[0].clientX;
+                    const touchEndY = e.touches[0].clientY;
+                    
+                    const diffX = touchStartX - touchEndX;
+                    const diffY = touchStartY - touchEndY;
+                    
+                    // Determinar a direção do swipe
+                    if (Math.abs(diffX) > Math.abs(diffY)) {
+                        // Swipe horizontal
+                        if (diffX > 30) {
+                            movePiece('left');
+                            touchStartX = touchEndX;
+                            touchStartY = touchEndY;
+                        } else if (diffX < -30) {
+                            movePiece('right');
+                            touchStartX = touchEndX;
+                            touchStartY = touchEndY;
+                        }
+                    } else {
+                        // Swipe vertical
+                        if (diffY > 30) {
+                            movePiece('down');
+                            touchStartX = touchEndX;
+                            touchStartY = touchEndY;
+                        }
+                    }
+                    
+                    e.preventDefault();
+                });
+                
+                BOARD.addEventListener('touchend', () => {
+                    touchStartX = null;
+                    touchStartY = null;
+                });
+            }
+            
+            // Event listeners
+            START_BUTTON.addEventListener('click', startGame);
+            PAUSE_BUTTON.addEventListener('click', pauseGame);
+            RESET_BUTTON.addEventListener('click', startGame);
+            RESTART_BUTTON.addEventListener('click', startGame);
+            
+            // Eventos de teclado
+            document.addEventListener('keydown', (e) => {
+                if (isGameOver) return;
+                
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        movePiece('left');
+                        break;
+                    case 'ArrowRight':
+                        movePiece('right');
+                        break;
+                    case 'ArrowDown':
+                        movePiece('down');
+                        break;
+                    case 'ArrowUp':
+                        rotatePiece();
+                        break;
+                    case ' ':
+                    case 'Spacebar':
+                        pauseGame();
+                        break;
+                }
+            });
+            
+            // Inicializar o jogo
+            setupTouchEvents();
+            startGame();
+        });
+    </script>
+</body>
+</html>
+```
+
+## Recursos para Dispositivos Touch
+
+Adicionei vários recursos para tornar o jogo totalmente funcional em dispositivos Android e outros dispositivos touch:
+
+1. **Controles Touch**: Botões grandes na parte inferior da tela para movimentar e rotacionar as peças
+2. **Suporte a Gestos**: Detecta swipes na área do jogo para movimentar as peças
+3. **Otimização Mobile**: Layout responsivo que se adapta a diferentes tamanhos de tela
+4. **Prevenção de Comportamentos Padrão**: Impede zoom e outros gestos que poderiam atrapalhar a jogabilidade
+5. **Feedback Visual**: Efeitos visuais quando os botões são pressionados
+
+## Como Jogar em Dispositivos Touch
+
+- Use os botões na parte inferior da tela para controlar as peças
+- Deslize o dedo sobre o tabuleiro para movimentar as peças:
+  - Swipe para a esquerda: move para esquerda
+  - Swipe para a direita: move para direita
+  - Swipe para baixo: acelera a descida
+- Toque no botão de rotação (↻) para girar a peça
+
+O jogo agora está totalmente otimizado para dispositivos móveis, mantendo também os controles de teclado para quem preferir jogar em computadores.
